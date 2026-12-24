@@ -4,17 +4,17 @@
 
 Convert and optimize heavy or A4-formatted PDF files for comfortable reading on **Kindle** — generating **reflowable EPUB 3** (ready for *Send to Kindle*) and/or a **custom 3:4 Kindle-sized PDF** (`105 × 140 mm`).
 
-Works natively on **Windows** (single zero-dependency executable) and **Linux / macOS** (Python package with local browser Web UI and CLI). Both apps include a built-in **English / Português** language switcher.
+Single cross-platform **Python** codebase that runs identically on **Windows, Linux, and macOS** — featuring a sleek local Web GUI (drag & drop, zero DPI issues) and a full CLI, both with built-in **English / Português** support.
 
 ---
 
 ## Features
 
 - **Smart Text Mode (Books with text & illustrations):**
-  - Extracts real text while preserving **bold**, *italics*, footnotes, and captions, fixing stray line breaks and hyphenation.
+  - Powered by **PyMuPDF**, reading PDF 1.0–2.0 cleanly while preserving **bold**, *italics*, footnotes, and captions, fixing stray line breaks and hyphenation.
   - Automatically detects and strips repeating running headers, footers, old page numbers, and blank pages.
   - Builds a **clickable Table of Contents** and generates spec-compliant **EPUB 3 + NCX** validated for Amazon *Send to Kindle* (adjustable fonts, margins, dark mode, highlights, and dictionary).
-  - Generates a **3:4 Kindle-proportioned PDF** with crisp serif typography readable without zooming, plus auto-rotated wide diagrams.
+  - Generates a **3:4 Kindle-proportioned PDF** (`105 × 140 mm`) with crisp serif typography readable without zooming, plus auto-rotated wide diagrams — works with Chromium/Edge/Chrome/Brave **and** includes a built-in native **PyMuPDF Story** engine fallback (zero browser required!).
 - **Visual / Scanned Mode (Scanned PDFs, comics & manga):**
   - Detected **automatically** when a PDF has no selectable text (or selectable manually).
   - Renders pages in high definition (`1264 px`), **auto-crops excess white margins**, skips blank pages, compresses images, and offers optional **B&W e-ink contrast enhancement**.
@@ -23,47 +23,43 @@ Works natively on **Windows** (single zero-dependency executable) and **Linux / 
 
 ---
 
-## Windows (Zero Installation)
+## Quick Start
 
-Simply double-click **`PdfToKindle.exe`** — runs natively using Windows' built-in .NET Framework (no Python, Calibre, or extra tools required).
+Requires **Python 3.8+** (`PyMuPDF` and `Pillow` are installed automatically in an isolated `.venv`).
 
-- **Desktop GUI:** drag and drop one or more PDFs into the window, choose your options (and switch between English / Português in the top-right corner), and click **Convert for Kindle**.
-- **Command Line (CLI):**
-  ```powershell
-  .\PdfToKindle.exe "C:\Downloads\MyBook.pdf" --cli
-  .\PdfToKindle.exe "C:\Downloads\MyBook.pdf" --format epub --bw --lang en
-  .\PdfToKindle.exe "C:\Downloads\Manga.pdf" --mode visual --bw --format pdf
-  .\PdfToKindle.exe --help
-  ```
-- **Build from source (`src/`):**
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File .\build.ps1
-  ```
+### Windows
+Double-click **`run_windows.bat`** (or run it from PowerShell/CMD):
+```powershell
+.\run_windows.bat                              # Opens the Web GUI in your browser
+.\run_windows.bat "C:\Downloads\MyBook.pdf"    # Converts via CLI
+```
+*(If you don't have Python installed on Windows yet, install it in one command with `winget install -e --id Python.Python.3.12`.)*
+
+### Linux & macOS
+Install globally with app menu shortcut (1 command):
+```bash
+git clone https://github.com/Hiago-Patricio/pdf-to-kindle.git
+cd pdf-to-kindle
+./install_linux.sh
+```
+Or run portably without installing globally:
+```bash
+./run_linux.sh                      # Opens the Web GUI in your browser
+./run_linux.sh "/path/to/book.pdf"  # Converts via CLI
+```
+
+### Install via `pip` (any OS)
+```bash
+pip install .
+pdf-to-kindle
+```
 
 ---
 
-## Linux (and macOS / Windows with Python)
+## CLI Examples (Windows / Linux / macOS)
 
-The cross-platform version lives in [`python/`](python/) and uses **PyMuPDF + Pillow** (works even on Linux systems without Chromium installed, thanks to PyMuPDF's built-in `Story` PDF layout engine).
-
-### Quick Linux Install
 ```bash
-git clone https://github.com/Hiago-Patricio/pdf-to-kindle.git
-cd pdf-to-kindle/python
-./install_linux.sh
-```
-The installer creates an isolated virtual environment (`.venv`), installs dependencies without touching your system Python, registers the `pdf-to-kindle` command in `~/.local/bin`, and adds a **PDF to Kindle** shortcut to your Linux application menu.
-
-### Portable Run (Without Installing)
-```bash
-cd python
-./run_linux.sh                      # Opens the local Web UI in your browser
-./run_linux.sh "/path/to/book.pdf"  # Converts from the terminal
-```
-
-### CLI Examples (Linux / macOS)
-```bash
-# Open the local Web GUI in your browser (supports EN / PT-BR toggle)
+# Open the local Web GUI (supports instant EN / PT toggle)
 pdf-to-kindle
 
 # Convert to EPUB + Kindle PDF (auto-detects text vs. scanned)
@@ -75,7 +71,7 @@ pdf-to-kindle ~/Downloads/book.pdf --format epub --bw
 # Scanned PDF or manga (margin auto-crop + e-ink B&W)
 pdf-to-kindle ~/Downloads/manga.pdf --mode visual --bw --format both
 
-# Force language (en or pt) and show all options
+# Choose language (en or pt) and view all options
 pdf-to-kindle --lang en --help
 ```
 
@@ -85,15 +81,22 @@ pdf-to-kindle --lang en --help
 
 ```text
 pdf-to-kindle/
-├── PdfToKindle.exe           # Native Windows app (GUI + CLI, EN/PT)
-├── build.ps1                 # Windows build script (.NET Framework)
-├── src/                      # C# source code (Windows)
-├── python/                   # Cross-platform version (Linux / macOS / Windows)
-│   ├── install_linux.sh      # Linux installer (venv + CLI + desktop shortcut)
-│   ├── run_linux.sh          # Portable Linux launcher
-│   ├── pyproject.toml
-│   ├── requirements.txt
-│   └── pdf_to_kindle/        # Python package (PyMuPDF + Pillow + Web UI + CLI)
+├── pdf_to_kindle/            # Cross-platform Python package
+│   ├── analyzer.py           # PyMuPDF text/illustration & visual/scanned analyzer
+│   ├── cli.py                # CLI entry point (EN / PT)
+│   ├── engine.py             # Conversion orchestrator
+│   ├── epub_generator.py     # Spec-compliant EPUB 3 + NCX builder
+│   ├── i18n.py               # English & Portuguese translations
+│   ├── image_tools.py        # Pillow optimizer, margin auto-crop, e-ink B&W & covers
+│   ├── models.py             # Data models & options
+│   ├── pdf_generator.py      # 3:4 Kindle PDF generator (Chromium + PyMuPDF Story)
+│   └── web_ui.py             # Local Web GUI (EN / PT, drag-and-drop)
+├── tests/                    # Automated end-to-end tests (Linux & Windows CI)
+├── run_windows.bat           # Windows double-click launcher
+├── install_linux.sh          # Linux installer (venv + CLI + desktop shortcut)
+├── run_linux.sh              # Portable Linux / macOS launcher
+├── pyproject.toml
+├── requirements.txt
 ├── LICENSE
 ├── README.md                 # English documentation
 └── README.pt-BR.md           # Portuguese documentation
