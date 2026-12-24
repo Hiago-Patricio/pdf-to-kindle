@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-to-kindle"
+version = "1.0.0"
+description = "Converte e otimiza PDFs para leitura confortável no Kindle (EPUB + PDF)"
+requires-python = ">=3.8"
+dependencies = [
+    "pymupdf>=1.23.0",
+    "pillow>=10.0.0",
+]
+
+[project.scripts]
+pdf-to-kindle = "pdf_to_kindle.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pdf_to_kindle*"]
