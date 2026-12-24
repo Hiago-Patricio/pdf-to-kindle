@@ -4,7 +4,10 @@ import subprocess
 from pathlib import Path
 from typing import Callable, List, Optional
 
-import fitz  # PyMuPDF
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz  # PyMuPDF
 from PIL import Image
 
 from . import i18n, image_tools

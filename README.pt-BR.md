@@ -28,9 +28,10 @@ Base única e multiplataforma em **Python** que roda da mesma forma no **Windows
 Requer **Python 3.8+** (`PyMuPDF` e `Pillow` são instalados automaticamente em um ambiente isolado `.venv`).
 
 ### Windows
-Dê dois cliques em **`run_windows.bat`** (ou rode no PowerShell/CMD):
+Dê dois cliques em **`run_windows.bat`**, ou rode no PowerShell / CMD:
 ```powershell
-.\run_windows.bat                               # Abre a interface gráfica no navegador
+.\run_windows.bat                               # CMD ou PowerShell (abre a GUI no navegador)
+.\run_windows.ps1                               # Launcher nativo para PowerShell
 .\run_windows.bat "C:\Downloads\MeuLivro.pdf"   # Converte pela linha de comando
 ```
 *(Se ainda não tiver Python no Windows, instale em 1 comando: `winget install -e --id Python.Python.3.12`.)*

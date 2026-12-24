@@ -3,7 +3,10 @@ import shutil
 import tempfile
 from typing import Callable, Optional
 
-import fitz  # PyMuPDF
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz  # PyMuPDF
 
 from . import analyzer, epub_generator, i18n, pdf_generator
 from .models import ConvertOptions, ConvertResult

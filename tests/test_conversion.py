@@ -5,7 +5,10 @@ import unittest
 import zipfile
 from unittest import mock
 
-import fitz
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz
 from PIL import Image, ImageDraw
 
 from pdf_to_kindle import cli, pdf_generator

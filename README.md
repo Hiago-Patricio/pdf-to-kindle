@@ -28,9 +28,10 @@ Single cross-platform **Python** codebase that runs identically on **Windows, Li
 Requires **Python 3.8+** (`PyMuPDF` and `Pillow` are installed automatically in an isolated `.venv`).
 
 ### Windows
-Double-click **`run_windows.bat`** (or run it from PowerShell/CMD):
+Double-click **`run_windows.bat`**, or run from PowerShell / CMD:
 ```powershell
-.\run_windows.bat                              # Opens the Web GUI in your browser
+.\run_windows.bat                              # CMD or PowerShell (opens Web GUI)
+.\run_windows.ps1                              # Native PowerShell launcher
 .\run_windows.bat "C:\Downloads\MyBook.pdf"    # Converts via CLI
 ```
 *(If you don't have Python installed on Windows yet, install it in one command with `winget install -e --id Python.Python.3.12`.)*
