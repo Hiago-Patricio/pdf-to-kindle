@@ -8,6 +8,7 @@ from typing import List, Set
 
 from PIL import Image
 
+from . import i18n
 from .analyzer import esc
 from .models import BookBlock, BookDocument, BookSection
 
@@ -48,6 +49,12 @@ def generate_epub(doc: BookDocument, temp_work_dir: str, out_epub_path: str) -> 
     oebps_img = os.path.join(oebps, "images")
     os.makedirs(meta_inf, exist_ok=True)
     os.makedirs(oebps_img, exist_ok=True)
+
+    lang = i18n.normalize_lang(doc.language)
+    toc_label = i18n.t(lang, "book_toc")
+    cover_label = i18n.t(lang, "book_cover")
+    start_label = i18n.t(lang, "book_start")
+    zoom_hint = i18n.t(lang, "book_zoom_hint")
 
     has_cover = bool(doc.cover_epub_path and os.path.isfile(doc.cover_epub_path))
     if has_cover:
@@ -150,7 +157,7 @@ def generate_epub(doc: BookDocument, temp_work_dir: str, out_epub_path: str) -> 
                 if ill.caption_html:
                     lines.append(f'      <figcaption>{ill.caption_html}</figcaption>')
                 if ill.is_landscape_diagram:
-                    lines.append('      <p class="zoom-hint">Dica: toque duas vezes na imagem no Kindle para ampliar.</p>')
+                    lines.append(f'      <p class="zoom-hint">{esc(zoom_hint)}</p>')
                 lines.append('    </figure>')
 
             lines.append('  </section>')
@@ -175,18 +182,18 @@ def generate_epub(doc: BookDocument, temp_work_dir: str, out_epub_path: str) -> 
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<!DOCTYPE html>',
         f'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{doc.language}" lang="{doc.language}">',
-        '<head><meta charset="UTF-8"/><title>Sumário</title><link rel="stylesheet" type="text/css" href="style.css"/></head>',
-        '<body><nav epub:type="toc" id="toc"><h1>Sumário</h1><ol>',
+        f'<head><meta charset="UTF-8"/><title>{esc(toc_label)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>',
+        f'<body><nav epub:type="toc" id="toc"><h1>{esc(toc_label)}</h1><ol>',
     ]
     for s in toc_sections:
         nav_lines.append(f'  <li><a href="{s.file_name}">{esc(s.toc_title)}</a></li>')
     nav_lines.append('</ol></nav>')
     nav_lines.append('<nav epub:type="landmarks" hidden="hidden"><ol>')
     if has_cover:
-        nav_lines.append('  <li><a epub:type="cover" href="cover.xhtml">Capa</a></li>')
-    nav_lines.append('  <li><a epub:type="toc" href="nav.xhtml">Sumário</a></li>')
+        nav_lines.append(f'  <li><a epub:type="cover" href="cover.xhtml">{esc(cover_label)}</a></li>')
+    nav_lines.append(f'  <li><a epub:type="toc" href="nav.xhtml">{esc(toc_label)}</a></li>')
     if doc.sections:
-        nav_lines.append(f'  <li><a epub:type="bodymatter" href="{doc.sections[0].file_name}">Início</a></li>')
+        nav_lines.append(f'  <li><a epub:type="bodymatter" href="{doc.sections[0].file_name}">{esc(start_label)}</a></li>')
     nav_lines.append('</ol></nav></body></html>')
     _write_utf8(os.path.join(oebps, "nav.xhtml"), "\n".join(nav_lines) + "\n")
 

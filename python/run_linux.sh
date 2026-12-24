@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$SCRIPT_DIR/.venv"
 
 if [ ! -x "$VENV_DIR/bin/python" ]; then
-  echo "Primeira execução: preparando ambiente virtual e instalando PyMuPDF + Pillow..."
+  echo "First run: setting up virtual environment and installing PyMuPDF + Pillow..."
   python3 -m venv "$VENV_DIR"
   "$VENV_DIR/bin/pip" install --upgrade pip >/dev/null
   "$VENV_DIR/bin/pip" install -r "$SCRIPT_DIR/requirements.txt"

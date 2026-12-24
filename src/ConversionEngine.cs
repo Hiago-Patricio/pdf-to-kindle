@@ -30,8 +30,9 @@ namespace PdfToKindle
                 Action<int, string> report = (pct, msg) => { if (onProgress != null) onProgress(pct, msg); };
                 Action<string> log = (msg) => { if (onLog != null) onLog(msg); };
 
-                log("Abrindo PDF: " + Path.GetFileName(opt.InputPdfPath) + string.Format(" ({0:F2} MB)", res.OriginalBytes / (1024.0 * 1024.0)));
-                report(5, "Analisando estrutura do PDF...");
+                I18n.SetLanguage(opt.UiLanguage);
+                log(I18n.TF("log_opening", Path.GetFileName(opt.InputPdfPath), res.OriginalBytes / (1024.0 * 1024.0)));
+                report(5, I18n.T("prog_analyzing"));
 
                 BookDocument doc = null;
                 bool useVisual = (opt.Mode == ConversionMode.VisualCrop);
@@ -49,14 +50,14 @@ namespace PdfToKindle
 
                     if (opt.Mode == ConversionMode.Auto && BookAnalyzer.ShouldUseVisualMode(raw))
                     {
-                        log("PDF detectado como escaneado / baseado em imagens. Alternando para Modo Visual (recorte automático de margens).");
+                        log(I18n.T("log_scanned_detected"));
                         useVisual = true;
                     }
                 }
 
                 if (useVisual)
                 {
-                    res.ModeUsed = "Visual / Escaneado (recorte de margens)";
+                    res.ModeUsed = I18n.T("mode_name_visual");
                     string mTitle = raw != null ? raw.MetaTitle : null;
                     string mAuthor = raw != null ? raw.MetaAuthor : null;
                     doc = PageRenderer.RenderVisualBook(opt, optImgDir, mTitle, mAuthor, (cur, tot, msg) =>
@@ -68,38 +69,39 @@ namespace PdfToKindle
                 }
                 else
                 {
-                    res.ModeUsed = "Inteligente (texto refluível + ilustrações)";
-                    report(45, "Organizando capítulos, parágrafos e ilustrações...");
+                    res.ModeUsed = I18n.T("mode_name_smart");
+                    report(45, I18n.T("prog_organizing"));
                     doc = BookAnalyzer.AnalyzeTextBook(raw, opt, optImgDir, log);
                 }
 
+                doc.Language = I18n.IsPt ? "pt-BR" : "en";
                 res.SectionsCount = doc.Sections.Count;
                 res.ImagesCount = doc.Sections.Sum(s => s.Illustrations.Count);
-                log(string.Format("Estrutura pronta: {0} seções, {1} imagens. Título: \"{2}\".", res.SectionsCount, res.ImagesCount, doc.Title));
+                log(I18n.TF("log_structure", res.SectionsCount, res.ImagesCount, doc.Title));
 
                 // Generate EPUB
                 if (opt.Format == OutputFormat.Both || opt.Format == OutputFormat.EpubOnly)
                 {
-                    report(70, "Gerando EPUB otimizado para Kindle...");
+                    report(70, I18n.T("prog_epub"));
                     string epubOut = Path.Combine(outDir, baseName + " (Kindle).epub");
                     EpubGenerator.Generate(doc, Path.Combine(tempRoot, "epub_build"), epubOut);
                     res.EpubPath = epubOut;
                     res.EpubBytes = new FileInfo(epubOut).Length;
-                    log(string.Format("EPUB salvo: {0} ({1:F2} MB)", Path.GetFileName(epubOut), res.EpubBytes / (1024.0 * 1024.0)));
+                    log(I18n.TF("log_epub_saved", Path.GetFileName(epubOut), res.EpubBytes / (1024.0 * 1024.0)));
                 }
 
                 // Generate Kindle PDF
                 if (opt.Format == OutputFormat.Both || opt.Format == OutputFormat.PdfOnly)
                 {
-                    report(85, "Gerando PDF otimizado para tela do Kindle...");
+                    report(85, I18n.T("prog_pdf"));
                     string pdfOut = Path.Combine(outDir, baseName + " (Kindle).pdf");
                     KindlePdfGenerator.Generate(doc, opt, tempRoot, pdfOut, log);
                     res.PdfPath = pdfOut;
                     res.PdfBytes = new FileInfo(pdfOut).Length;
-                    log(string.Format("PDF salvo: {0} ({1:F2} MB)", Path.GetFileName(pdfOut), res.PdfBytes / (1024.0 * 1024.0)));
+                    log(I18n.TF("log_pdf_saved", Path.GetFileName(pdfOut), res.PdfBytes / (1024.0 * 1024.0)));
                 }
 
-                report(100, "Concluído!");
+                report(100, I18n.T("prog_done"));
                 res.Success = true;
             }
             catch (Exception ex)

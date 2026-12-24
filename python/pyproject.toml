@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pdf-to-kindle"
 version = "1.0.0"
-description = "Converte e otimiza PDFs para leitura confortável no Kindle (EPUB + PDF)"
+description = "Convert and optimize PDFs for comfortable Kindle reading (EPUB 3 + Kindle PDF)"
 requires-python = ">=3.8"
 dependencies = [
     "pymupdf>=1.23.0",

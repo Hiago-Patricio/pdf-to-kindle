@@ -166,7 +166,7 @@ nav#toc a { text-decoration: none; }
                         if (!string.IsNullOrEmpty(ill.CaptionHtml))
                             x.AppendLine("      <figcaption>" + ill.CaptionHtml + "</figcaption>");
                         if (ill.IsLandscapeDiagram)
-                            x.AppendLine("      <p class=\"zoom-hint\">Dica: toque duas vezes na imagem no Kindle para ampliar.</p>");
+                            x.AppendLine("      <p class=\"zoom-hint\">" + BookAnalyzer.Esc(I18n.T("book_zoom_hint")) + "</p>");
                         x.AppendLine("    </figure>");
                     }
                     x.AppendLine("  </section>");
@@ -194,15 +194,15 @@ nav#toc a { text-decoration: none; }
             nav.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
             nav.AppendLine("<!DOCTYPE html>");
             nav.AppendLine("<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" xml:lang=\"" + doc.Language + "\" lang=\"" + doc.Language + "\">");
-            nav.AppendLine("<head><meta charset=\"UTF-8\"/><title>Sumário</title><link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\"/></head>");
-            nav.AppendLine("<body><nav epub:type=\"toc\" id=\"toc\"><h1>Sumário</h1><ol>");
+            nav.AppendLine("<head><meta charset=\"UTF-8\"/><title>" + BookAnalyzer.Esc(I18n.T("book_toc")) + "</title><link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\"/></head>");
+            nav.AppendLine("<body><nav epub:type=\"toc\" id=\"toc\"><h1>" + BookAnalyzer.Esc(I18n.T("book_toc")) + "</h1><ol>");
             foreach (var sec in tocSections)
                 nav.AppendLine("  <li><a href=\"" + sec.FileName + "\">" + BookAnalyzer.Esc(sec.TocTitle) + "</a></li>");
             nav.AppendLine("</ol></nav>");
             nav.AppendLine("<nav epub:type=\"landmarks\" hidden=\"hidden\"><ol>");
-            if (hasCover) nav.AppendLine("  <li><a epub:type=\"cover\" href=\"cover.xhtml\">Capa</a></li>");
-            nav.AppendLine("  <li><a epub:type=\"toc\" href=\"nav.xhtml\">Sumário</a></li>");
-            if (doc.Sections.Count > 0) nav.AppendLine("  <li><a epub:type=\"bodymatter\" href=\"" + doc.Sections[0].FileName + "\">Início</a></li>");
+            if (hasCover) nav.AppendLine("  <li><a epub:type=\"cover\" href=\"cover.xhtml\">" + BookAnalyzer.Esc(I18n.T("book_cover")) + "</a></li>");
+            nav.AppendLine("  <li><a epub:type=\"toc\" href=\"nav.xhtml\">" + BookAnalyzer.Esc(I18n.T("book_toc")) + "</a></li>");
+            if (doc.Sections.Count > 0) nav.AppendLine("  <li><a epub:type=\"bodymatter\" href=\"" + doc.Sections[0].FileName + "\">" + BookAnalyzer.Esc(I18n.T("book_start")) + "</a></li>");
             nav.AppendLine("</ol></nav></body></html>");
             File.WriteAllText(Path.Combine(oebps, "nav.xhtml"), nav.ToString(), utf8);
 

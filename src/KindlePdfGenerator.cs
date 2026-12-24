@@ -157,10 +157,10 @@ namespace PdfToKindle
             if (hasCover)
                 sb.AppendLine("<div class=\"cover-page\"><img src=\"opt_images/" + Path.GetFileName(doc.CoverPdfPath) + "\" alt=\"Capa\"/></div>");
 
-            // Clickable Sumário if > 2 sections
+            // Clickable TOC if > 2 sections
             if (doc.Sections.Count > 2)
             {
-                sb.AppendLine("<div class=\"toc-page\" id=\"sumario\"><h1>Sumário</h1><ul class=\"toc-list\">");
+                sb.AppendLine("<div class=\"toc-page\" id=\"sumario\"><h1>" + BookAnalyzer.Esc(I18n.T("book_toc")) + "</h1><ul class=\"toc-list\">");
                 foreach (var s in doc.Sections)
                     sb.AppendLine("  <li><a href=\"#" + s.Id + "\">" + BookAnalyzer.Esc(s.TocTitle) + "</a></li>");
                 sb.AppendLine("</ul></div>");
@@ -206,7 +206,7 @@ namespace PdfToKindle
                     sb.AppendLine("<figure class=\"" + icls + "\">");
                     sb.AppendLine("  <img src=\"" + imgRel + "\" alt=\"Ilustração\"/>");
                     if (hasCap) sb.AppendLine("  <figcaption>" + ill.CaptionHtml + "</figcaption>");
-                    else if (ill.IsLandscapeDiagram) sb.AppendLine("  <p class=\"tl-note\">Gire o Kindle na horizontal para visualização ampliada</p>");
+                    else if (ill.IsLandscapeDiagram) sb.AppendLine("  <p class=\"tl-note\">" + BookAnalyzer.Esc(I18n.T("book_rotate_hint")) + "</p>");
                     sb.AppendLine("</figure>");
                 }
             }

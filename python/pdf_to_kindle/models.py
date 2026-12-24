@@ -18,6 +18,7 @@ class ConvertOptions:
     remove_blank_pages: bool = True
     auto_crop_margins: bool = True
     render_dpi_width: int = 1264       # Native Kindle Paperwhite width
+    ui_lang: str = ""                  # "en" | "pt" (empty = auto)
 
 
 @dataclass

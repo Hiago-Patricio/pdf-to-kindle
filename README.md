@@ -1,101 +1,104 @@
 # PDF to Kindle
 
-Converta e otimize arquivos PDF pesados ou em formato A4 para uma leitura confortável no **Kindle** — gerando **EPUB 3** (refluível, pronto para *Send to Kindle*) e/ou **PDF sob medida para a tela do Kindle** (`105 × 140 mm`, proporção 3:4).
+**English** | [Português (Brasil)](README.pt-BR.md)
 
-Funciona nativamente no **Windows** (executável único sem dependências) e no **Linux / macOS** (pacote Python com interface gráfica no navegador e CLI).
+Convert and optimize heavy or A4-formatted PDF files for comfortable reading on **Kindle** — generating **reflowable EPUB 3** (ready for *Send to Kindle*) and/or a **custom 3:4 Kindle-sized PDF** (`105 × 140 mm`).
 
----
-
-## Recursos
-
-- **Modo Inteligente (Livros com texto e ilustrações):**
-  - Extrai texto real, preserva **negrito**, *itálico*, notas de rodapé e legendas, corrigindo quebras de linha soltas e hifenização.
-  - Detecta e remove automaticamente cabeçalhos/rodapés repetidos, números de página antigos e páginas em branco.
-  - Cria **sumário clicável** e gera **EPUB 3 + NCX** validado para *Send to Kindle* (com ajuste de fonte, margens, modo escuro e dicionário no Kindle).
-  - Gera **PDF diagramado na proporção 3:4 do Kindle** com tipografia serifada legível sem zoom e diagramas horizontais rotacionados.
-- **Modo Visual / Escaneado (PDFs escaneados, quadrinhos e mangás):**
-  - Detectado **automaticamente** quando o PDF não possui texto selecionável (ou selecionável manualmente).
-  - Renderiza em alta definição (`1264 px`), **recorta automaticamente as margens brancas**, pula páginas em branco, comprime imagens e oferece opção de **P&B com contraste otimizado para tela e-ink**.
-- **Capa automática:** aproveita a página 1 se ela já for uma capa, gera uma capa estilizada usando arte do livro (ou tipográfica), ou aceita uma imagem personalizada.
-- **Conversão em lote:** arraste e solte vários PDFs de uma vez ou converta pela linha de comando.
+Works natively on **Windows** (single zero-dependency executable) and **Linux / macOS** (Python package with local browser Web UI and CLI). Both apps include a built-in **English / Português** language switcher.
 
 ---
 
-## Windows (sem instalar nada)
+## Features
 
-Basta dar dois cliques em **`PdfToKindle.exe`** — roda direto com o .NET nativo do Windows (zero instalações externas).
+- **Smart Text Mode (Books with text & illustrations):**
+  - Extracts real text while preserving **bold**, *italics*, footnotes, and captions, fixing stray line breaks and hyphenation.
+  - Automatically detects and strips repeating running headers, footers, old page numbers, and blank pages.
+  - Builds a **clickable Table of Contents** and generates spec-compliant **EPUB 3 + NCX** validated for Amazon *Send to Kindle* (adjustable fonts, margins, dark mode, highlights, and dictionary).
+  - Generates a **3:4 Kindle-proportioned PDF** with crisp serif typography readable without zooming, plus auto-rotated wide diagrams.
+- **Visual / Scanned Mode (Scanned PDFs, comics & manga):**
+  - Detected **automatically** when a PDF has no selectable text (or selectable manually).
+  - Renders pages in high definition (`1264 px`), **auto-crops excess white margins**, skips blank pages, compresses images, and offers optional **B&W e-ink contrast enhancement**.
+- **Automatic Cover:** keeps Page 1 if it's already a cover, generates a styled cover using the book's own artwork (or an editorial typographic cover), or uses a custom image.
+- **Batch Conversion & Bilingual UI (EN / PT-BR):** drag and drop multiple PDFs at once or convert via CLI.
 
-- **Interface Gráfica (GUI):** arraste um ou vários PDFs para a janela, escolha as opções e clique em **Converter para Kindle**.
-- **Linha de Comando (CLI):**
+---
+
+## Windows (Zero Installation)
+
+Simply double-click **`PdfToKindle.exe`** — runs natively using Windows' built-in .NET Framework (no Python, Calibre, or extra tools required).
+
+- **Desktop GUI:** drag and drop one or more PDFs into the window, choose your options (and switch between English / Português in the top-right corner), and click **Convert for Kindle**.
+- **Command Line (CLI):**
   ```powershell
-  .\PdfToKindle.exe "C:\Downloads\MeuLivro.pdf" --cli
-  .\PdfToKindle.exe "C:\Downloads\MeuLivro.pdf" --format epub --bw
+  .\PdfToKindle.exe "C:\Downloads\MyBook.pdf" --cli
+  .\PdfToKindle.exe "C:\Downloads\MyBook.pdf" --format epub --bw --lang en
   .\PdfToKindle.exe "C:\Downloads\Manga.pdf" --mode visual --bw --format pdf
   .\PdfToKindle.exe --help
   ```
-- **Recompilar a partir do código-fonte (`src/`):**
+- **Build from source (`src/`):**
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\build.ps1
   ```
 
 ---
 
-## Linux (e macOS / Windows com Python)
+## Linux (and macOS / Windows with Python)
 
-A versão multiplataforma fica na pasta [`python/`](python/) e usa **PyMuPDF + Pillow** (funciona inclusive em sistemas sem navegador Chromium instalado, graças ao motor nativo `PyMuPDF Story`).
+The cross-platform version lives in [`python/`](python/) and uses **PyMuPDF + Pillow** (works even on Linux systems without Chromium installed, thanks to PyMuPDF's built-in `Story` PDF layout engine).
 
-### Instalação rápida no Linux
+### Quick Linux Install
 ```bash
-cd python
-chmod +x install_linux.sh run_linux.sh
+git clone https://github.com/Hiago-Patricio/pdf-to-kindle.git
+cd pdf-to-kindle/python
 ./install_linux.sh
 ```
-O instalador cria um ambiente virtual isolado (`.venv`), instala as dependências sem alterar o Python do sistema, adiciona o comando `pdf-to-kindle` em `~/.local/bin` e cria o atalho **PDF to Kindle** no menu de aplicativos.
+The installer creates an isolated virtual environment (`.venv`), installs dependencies without touching your system Python, registers the `pdf-to-kindle` command in `~/.local/bin`, and adds a **PDF to Kindle** shortcut to your Linux application menu.
 
-### Executar sem instalar globalmente
+### Portable Run (Without Installing)
 ```bash
 cd python
-./run_linux.sh                      # Abre a interface gráfica no navegador
-./run_linux.sh "/caminho/livro.pdf" # Converte pelo terminal
+./run_linux.sh                      # Opens the local Web UI in your browser
+./run_linux.sh "/path/to/book.pdf"  # Converts from the terminal
 ```
 
-### Exemplos de Linha de Comando (Linux / macOS)
+### CLI Examples (Linux / macOS)
 ```bash
-# Abrir a interface gráfica local no navegador
+# Open the local Web GUI in your browser (supports EN / PT-BR toggle)
 pdf-to-kindle
 
-# Converter para EPUB + PDF Kindle (modo automático)
-pdf-to-kindle ~/Downloads/livro.pdf
+# Convert to EPUB + Kindle PDF (auto-detects text vs. scanned)
+pdf-to-kindle ~/Downloads/book.pdf
 
-# Apenas EPUB em preto e branco para e-ink
-pdf-to-kindle ~/Downloads/livro.pdf --format epub --bw
+# EPUB only with e-ink B&W contrast optimization
+pdf-to-kindle ~/Downloads/book.pdf --format epub --bw
 
-# PDF escaneado ou mangá (recorte de margens + contraste e-ink)
+# Scanned PDF or manga (margin auto-crop + e-ink B&W)
 pdf-to-kindle ~/Downloads/manga.pdf --mode visual --bw --format both
 
-# Ver todas as opções
-pdf-to-kindle --help
+# Force language (en or pt) and show all options
+pdf-to-kindle --lang en --help
 ```
 
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
 ```text
 pdf-to-kindle/
-├── PdfToKindle.exe           # Aplicativo nativo Windows (GUI + CLI)
-├── build.ps1                 # Script de compilação Windows (.NET Framework)
-├── src/                      # Código-fonte C# (Windows)
-├── python/                   # Versão multiplataforma (Linux / macOS / Windows)
-│   ├── install_linux.sh      # Instalador Linux (venv + CLI + atalho de menu)
-│   ├── run_linux.sh          # Execução portátil no Linux
+├── PdfToKindle.exe           # Native Windows app (GUI + CLI, EN/PT)
+├── build.ps1                 # Windows build script (.NET Framework)
+├── src/                      # C# source code (Windows)
+├── python/                   # Cross-platform version (Linux / macOS / Windows)
+│   ├── install_linux.sh      # Linux installer (venv + CLI + desktop shortcut)
+│   ├── run_linux.sh          # Portable Linux launcher
 │   ├── pyproject.toml
 │   ├── requirements.txt
-│   └── pdf_to_kindle/        # Pacote Python (PyMuPDF + Pillow + Web UI + CLI)
+│   └── pdf_to_kindle/        # Python package (PyMuPDF + Pillow + Web UI + CLI)
 ├── LICENSE
-└── README.md
+├── README.md                 # English documentation
+└── README.pt-BR.md           # Portuguese documentation
 ```
 
-## Licença
+## License
 
-Distribuído sob a licença [MIT](LICENSE).
+Distributed under the [MIT License](LICENSE).

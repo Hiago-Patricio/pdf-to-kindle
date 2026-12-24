@@ -7,7 +7,7 @@ from typing import Callable, List, Optional
 import fitz  # PyMuPDF
 from PIL import Image
 
-from . import image_tools
+from . import i18n, image_tools
 from .analyzer import esc
 from .models import BookBlock, BookDocument, ConvertOptions
 
@@ -134,8 +134,9 @@ def _build_kindle_html(doc: BookDocument, opt: ConvertOptions, opt_img_dir: str,
     if has_cover:
         parts.append(f'<div class="cover-page"><img src="opt_images/{os.path.basename(doc.cover_pdf_path)}" alt="Capa"/></div>')
 
+    lang = i18n.normalize_lang(doc.language)
     if len(doc.sections) > 2:
-        parts.append('<div class="toc-page" id="sumario"><h1>Sumário</h1><ul class="toc-list">')
+        parts.append(f'<div class="toc-page" id="sumario"><h1>{esc(i18n.t(lang, "book_toc"))}</h1><ul class="toc-list">')
         for s in doc.sections:
             parts.append(f'  <li><a href="#{s.sec_id}">{esc(s.toc_title)}</a></li>')
         parts.append("</ul></div>")
@@ -180,7 +181,7 @@ def _build_kindle_html(doc: BookDocument, opt: ConvertOptions, opt_img_dir: str,
             if has_cap:
                 parts.append(f"  <figcaption>{ill.caption_html}</figcaption>")
             elif ill.is_landscape_diagram:
-                parts.append('  <p class="tl-note">Gire o Kindle na horizontal para visualização ampliada</p>')
+                parts.append(f'  <p class="tl-note">{esc(i18n.t(lang, "book_rotate_hint"))}</p>')
             parts.append("</figure>")
 
     parts.append("</body></html>")

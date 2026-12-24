@@ -15,14 +15,12 @@ namespace PdfToKindle
         [STAThread]
         static int Main(string[] args)
         {
-            // Determine CLI vs GUI mode:
-            // - No args -> GUI
-            // - Only PDF path(s) without flags (e.g. dragged onto .exe in Explorer) -> GUI preloaded with those PDFs
-            // - Any flag (--cli, --format, --mode, --help, -h, etc.) -> CLI mode!
             bool hasFlags = false;
             var pdfArgs = new List<string>();
-            foreach (var a in args)
+            for (int i = 0; i < args.Length; i++)
             {
+                string a = args[i];
+                if (a == "--lang" && i + 1 < args.Length) { I18n.SetLanguage(args[++i]); continue; }
                 if (a.StartsWith("-") || a.StartsWith("/?")) hasFlags = true;
                 else if (a.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) pdfArgs.Add(a);
             }
@@ -47,9 +45,10 @@ namespace PdfToKindle
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
-                if (a == "-h" || a == "--help" || a == "/?")
+                if (a == "--lang" && i + 1 < args.Length) { I18n.SetLanguage(args[++i]); baseOpt.UiLanguage = I18n.CurrentLang; }
+                else if (a == "-h" || a == "--help" || a == "/?")
                 {
-                    PrintHelp();
+                    Console.WriteLine(I18n.T("cli_help"));
                     return 0;
                 }
                 else if (a == "--cli") continue;
@@ -80,7 +79,7 @@ namespace PdfToKindle
                 else if (a == "--keep-blank") baseOpt.RemoveBlankPages = false;
                 else if ((a == "--quality" || a == "-q") && i + 1 < args.Length)
                     baseOpt.JpegQuality = int.Parse(args[++i]);
-                else if ((a == "--font") && i + 1 < args.Length)
+                else if (a == "--font" && i + 1 < args.Length)
                     baseOpt.PdfFontSizePt = double.Parse(args[++i], CultureInfo.InvariantCulture);
                 else if ((a == "--out" || a == "-o") && i + 1 < args.Length)
                     baseOpt.OutputDirectory = args[++i];
@@ -94,7 +93,7 @@ namespace PdfToKindle
 
             if (files.Count == 0)
             {
-                Console.WriteLine("Erro: informe pelo menos um arquivo PDF. Use --help para ver as opções.");
+                Console.WriteLine(I18n.T("cli_no_files"));
                 return 1;
             }
 
@@ -116,7 +115,8 @@ namespace PdfToKindle
                     OverrideAuthor = files.Count == 1 ? baseOpt.OverrideAuthor : null,
                     RemoveBlankPages = baseOpt.RemoveBlankPages,
                     AutoCropMargins = baseOpt.AutoCropMargins,
-                    RenderDpiWidth = baseOpt.RenderDpiWidth
+                    RenderDpiWidth = baseOpt.RenderDpiWidth,
+                    UiLanguage = baseOpt.UiLanguage
                 };
 
                 var res = ConversionEngine.Convert(opt,
@@ -126,34 +126,10 @@ namespace PdfToKindle
                 if (!res.Success)
                 {
                     failed++;
-                    Console.Error.WriteLine("FALHA em " + f + ": " + res.ErrorMessage);
+                    Console.Error.WriteLine(I18n.TF("log_fail", f + " — " + res.ErrorMessage));
                 }
             }
             return failed == 0 ? 0 : 1;
-        }
-
-        private static void PrintHelp()
-        {
-            Console.WriteLine(@"PDF to Kindle — Converte e otimiza PDFs para Kindle (EPUB + PDF)
-
-Uso:
-  PdfToKindle.exe                        Abre a interface gráfica (GUI)
-  PdfToKindle.exe arquivo.pdf --cli ...  Executa em modo linha de comando
-
-Opções CLI:
-  --cli                  Força execução no terminal sem abrir janela
-  --format, -f <valor>   both (padrão) | epub | pdf
-  --mode, -m <valor>     auto (padrão) | text | visual
-  --cover <valor>        auto (padrão) | generate | none | <caminho-imagem.jpg>
-  --bw                   Converte imagens para P&B com contraste otimizado para e-ink
-  --quality, -q <55-96>  Qualidade JPEG das imagens (padrão: 86)
-  --font <pt>            Tamanho da fonte no PDF Kindle (padrão: 10.2)
-  --title <texto>        Define título manualmente
-  --author <texto>       Define autor manualmente
-  --out, -o <pasta>      Pasta de saída (padrão: mesma pasta do PDF)
-  --no-crop              Desativa recorte automático de margens no modo visual
-  --keep-blank           Mantém páginas em branco
-");
         }
     }
 }

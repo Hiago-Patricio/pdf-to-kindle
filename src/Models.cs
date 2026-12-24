@@ -41,6 +41,7 @@ namespace PdfToKindle
         public bool RemoveBlankPages { get; set; }
         public bool AutoCropMargins { get; set; }
         public int RenderDpiWidth { get; set; }
+        public string UiLanguage { get; set; }
 
         public ConvertOptions()
         {
@@ -53,6 +54,7 @@ namespace PdfToKindle
             RemoveBlankPages = true;
             AutoCropMargins = true;
             RenderDpiWidth = 1264; // Kindle Paperwhite 11th/12th gen native width
+            UiLanguage = I18n.CurrentLang;
         }
     }
 
